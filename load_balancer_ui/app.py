@@ -42,7 +42,7 @@ def poll_backend():
     global last_message
     while True:
         try:
-            res = requests.get("http://127.0.0.1:8080", timeout=2)
+            res = requests.get(os.getenv("HAPROXY_URL", "http://127.0.0.1:80"), timeout=2)
             last_message = res.text
         except Exception as e:
             last_message = "❌ Error contacting HAProxy"
@@ -85,7 +85,7 @@ def index():
     ports = {}
     for name, url in servers.items():
         try:
-            r = requests.get(url, timeout=1)
+            r = requests.get(url.rstrip('/') + '/health', timeout=1)
             statuses[name] = "🟢 Online" if r.status_code == 200 else "🔴 Error"
             ports[name] = int(url.split(":")[-1])
         except:
@@ -123,7 +123,7 @@ def status():
     statuses = {}
     for name, url in servers.items():
         try:
-            r = requests.get(url, timeout=1)
+            r = requests.get(url.rstrip('/') + '/health', timeout=1)
             statuses[name] = "🟢 Online" if r.status_code == 200 else "🔴 Error"
         except:
             statuses[name] = "🔴 Offline"
@@ -146,6 +146,6 @@ if __name__ == '__main__':
     t = threading.Thread(target=poll_backend)
     t.daemon = True
     t.start()
-    app.run(debug=True, port=8000)
+    app.run(port=8000)
 
 
