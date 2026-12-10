@@ -1,13 +1,13 @@
 import time
 import requests
 import json
-import os
+from pathlib import Path
 
 CHECK_INTERVAL = 5
-SERVERS_FILE = 'servers.json'
+SERVERS_FILE = Path(__file__).resolve().parents[1] / 'load_balancer_ui' / 'servers.json'
 
 def load_servers():
-    if os.path.exists(SERVERS_FILE):
+    if SERVERS_FILE.exists():
         try:
             with open(SERVERS_FILE, 'r') as f:
                 return json.load(f)
@@ -15,7 +15,7 @@ def load_servers():
             print("❗ Error reading servers.json - invalid JSON format.")
     else:
         print(f"⚠️ {SERVERS_FILE} not found.")
-    return []
+    return {}
 
 def check_server_health():
     print("🔍 Starting dynamic health checks using servers.json...")
@@ -23,15 +23,15 @@ def check_server_health():
         servers = load_servers()
         if not servers:
             print("⚠️ No servers found to check.")
-        for server in servers:
+        for name, url in servers.items():
             try:
-                r = requests.get(server['url'], timeout=1)
+                r = requests.get(url.rstrip('/') + '/health', timeout=1)
                 if r.status_code == 200:
-                    print(f"✅ {server['name']} is ONLINE")
+                    print(f"✅ {name} is ONLINE")
                 else:
-                    print(f"⚠️ {server['name']} is UNREACHABLE (Status: {r.status_code})")
+                    print(f"⚠️ {name} is UNREACHABLE (Status: {r.status_code})")
             except requests.exceptions.RequestException:
-                print(f"❌ {server['name']} is OFFLINE")
+                print(f"❌ {name} is OFFLINE")
         print("⏱️ Waiting for next check...\n")
         time.sleep(CHECK_INTERVAL)
 
