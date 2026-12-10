@@ -14,6 +14,12 @@ Install Python and run `python -m pip install -r requirements.txt`. Start `pytho
 
 The backends share one implementation and expose a `/health` endpoint that bypasses request logging. The dashboard and standalone checker use that endpoint. The dashboard polls port 80 by default, with `HAPROXY_URL` available as an override.
 
+## Deployable demo
+
+The container lab exposes round robin, least connections, and source IP policies through a dashboard. Each click sends a single request to the internal HAProxy service. SQLite stores aggregate counts, and the three routes share five Flask backends. No operating-system reload is necessary for the container demo.
+
+See the [project README](../README.md) for launch steps.
+
 ## Verification checklist
 
 Use Linux with HAProxy for the full demo. Validate the active configuration before starting HAProxy and ensure it reads the lab config before using the dashboard switcher, which reloads the system service. Keep the dashboard on loopback. Verify all five health endpoints and compare response distribution under each algorithm.

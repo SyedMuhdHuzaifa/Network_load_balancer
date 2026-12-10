@@ -1,0 +1,40 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8080"
+    volumes:
+      - lab_metrics:/data
+    depends_on:
+      - proxy
+  proxy:
+    image: haproxy:3.2-alpine
+    volumes:
+      - ./haproxy/container.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+  backend1:
+    build: .
+    command: ["gunicorn", "--bind=0.0.0.0:8080", "container_backend:app"]
+    environment:
+      BACKEND_NUMBER: "1"
+  backend2:
+    build: .
+    command: ["gunicorn", "--bind=0.0.0.0:8080", "container_backend:app"]
+    environment:
+      BACKEND_NUMBER: "2"
+  backend3:
+    build: .
+    command: ["gunicorn", "--bind=0.0.0.0:8080", "container_backend:app"]
+    environment:
+      BACKEND_NUMBER: "3"
+  backend4:
+    build: .
+    command: ["gunicorn", "--bind=0.0.0.0:8080", "container_backend:app"]
+    environment:
+      BACKEND_NUMBER: "4"
+  backend5:
+    build: .
+    command: ["gunicorn", "--bind=0.0.0.0:8080", "container_backend:app"]
+    environment:
+      BACKEND_NUMBER: "5"
+volumes:
+  lab_metrics:

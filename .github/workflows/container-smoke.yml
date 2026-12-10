@@ -1,0 +1,31 @@
+name: Container smoke test
+on:
+  push:
+    branches: ["main", "new-master", "codex/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        shell: bash
+        run: |
+          docker compose up --build -d
+          docker compose exec -T proxy haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
+          url=http://127.0.0.1:8000
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 "$url/"
+          for policy in round-robin least-connections source-ip; do
+            curl -fsS --retry 15 --retry-all-errors --retry-delay 2 \
+              -D headers -o /dev/null -d "algorithm=$policy" "$url/probe"
+            grep -Eqi '^location: /\?result=[1-5]' headers
+          done
+      - name: Show service status on failure
+        if: failure()
+        shell: bash
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail=60
